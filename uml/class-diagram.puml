@@ -131,7 +131,7 @@ package "calypso.crypto.asymmetric" as api {
             }
             }
             class "<color:blue>CaCertificateContent" as CaCertificateContent <<data>> <<green>> {
-                +val publicKey: PublicKey
+                +val <color:blue>subjectPublicKeyInfo</color>: <color:blue>ByteArray</color>
                 +val publicKeyReference: ByteArray
 
                 +val startDate: Long

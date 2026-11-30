@@ -244,7 +244,6 @@ semantic intent rather than the syntactic form.
 | `Byte`      | Signed 8-bit value.                                             | `byte`, `i8`.
 | `Long`      | Signed 64-bit integer.                                          | `long`, `Int64`, `i64`.
 | `ByteArray` | Ordered sequence of octets.                                     | `byte[]`, `[u8]`, `bytes`.
-| `PublicKey` | Opaque, immutable handle representing an asymmetric public key. | `PublicKey` (Java), `X509PublicKey`, `SubjectPublicKeyInfo`, equivalent.
 | `Any`       | Value of any type, root of the type hierarchy.                  | `Object`, `Any`, `object`, `Box<dyn Any>`.
 | `T?`        | Nullable value: either a `T` value or `null`.                   | `Optional<T>`, `T?`, `Option<T>`.
 | `null`      | Absence of value, the alternative held by a nullable type.      | `null`, `nil`, `None`.
@@ -335,6 +334,9 @@ is backward-compatible per that API's evolution policy.
 
 | [[ref_rfc8174]] [RFC 8174]
 | https://www.rfc-editor.org/rfc/rfc8174[_Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words_], B. Leiba, May 2017.
+
+| [[ref_rfc5280]] [RFC 5280]
+| https://www.rfc-editor.org/rfc/rfc5280[_Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile_], D. Cooper et al., May 2008.
 
 | [[ref_iso9796]] [ISO/IEC 9796]
 | https://www.iso.org[_Information technology -- Security techniques -- Digital signature schemes giving message recovery_].
@@ -470,11 +472,14 @@ include::uml/class-diagram.puml[Terminal Calypso Crypto Asymmetric API class dia
 |===
 | Name | Type | Default | Since | Description
 
-| `publicKey`
-| `PublicKey`
+| `subjectPublicKeyInfo`
+| `ByteArray`
 | --
 | 0.2
-| Public key carried by the certificate.
+| Public key carried by the certificate, encoded as an X.509 `SubjectPublicKeyInfo` structure in DER
+  (<<ref_rfc5280,RFC 5280>>, section 4.1.2.7). The encoding is self-describing: it carries the algorithm
+  identifier and its parameters, so the same type conveys a CA key and a card key whatever their algorithms.
+  Non-empty.
 
 | `publicKeyReference`
 | `ByteArray`
