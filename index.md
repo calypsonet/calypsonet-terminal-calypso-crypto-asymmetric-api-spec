@@ -17,7 +17,7 @@ versions:
         size: "1.4 MB"
       pdf:
         name: "261028-SP-CNATerminalAPI-CalypsoCryptoAsymmetric_v0.3.0-SNAPSHOT.pdf"
-        size: "990 kB"
+        size: "1020 kB"
   - version: "0.3.0"
     status: stable
     files:
