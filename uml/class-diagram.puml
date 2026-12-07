@@ -104,27 +104,27 @@ package "calypso.crypto.asymmetric" as api {
                 {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation, AsymmetricCrypto</color></size>
             }
             interface CaCertificateParserSpi <<red>> {
-                +getCertificateType() → Byte
+                +<color:blue>val certificateType: Byte
 
                 +parseCertificate(cardOutputData: ByteArray) → CaCertificateSpi
                 {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation</color></size>
             }
             interface CaCertificateSpi <<red>> {
-                +getIssuerPublicKeyReference() → ByteArray
+                +<color:blue>val issuerPublicKeyReference: ByteArray
 
                 +checkCertificateAndGetContent(issuerCertificateContent: <color:blue>CaCertificateContent</color>) → <color:blue>CaCertificateContent</color>
                 {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation, AsymmetricCrypto</color></size>
             }
             interface CardCertificateParserSpi <<red>> {
-                +getCertificateType() → Byte
+                +<color:blue>val certificateType: Byte
 
                 +parseCertificate(cardOutputData: ByteArray) → CardCertificateSpi
                 {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation</color></size>
             }
             interface CardCertificateSpi <<red>> {
-                +getIssuerPublicKeyReference() → ByteArray
-                +getCardAid() → ByteArray
-                +getCardSerialNumber() → ByteArray
+                +<color:blue>val issuerPublicKeyReference: ByteArray
+                +<color:blue>val cardAid: ByteArray
+                +<color:blue>val cardSerialNumber: ByteArray
 
                 +checkCertificateAndGetPublicKey(issuerCertificateContent: <color:blue>CaCertificateContent</color>) → <color:blue>ByteArray</color>
                 {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation, AsymmetricCrypto</color></size>

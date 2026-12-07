@@ -285,6 +285,24 @@ The *Purpose* row states, in one or two sentences, the responsibility of the typ
 obtained. It is meant to be scanned, not read: any content that requires structure or depth -- rules, lists,
 notes, value tables or examples -- is placed as prose below the table.
 
+==== Property tables
+
+The properties of a type -- its members read without an argument -- are gathered in a single table, whose
+columns are:
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Name        | The property's normalized name.
+| Type        | The property's data type.
+| Default     | The value the property takes when the application leaves it unset. Present only for a *Data* type, whose properties are set by the application when it builds the instance.
+| Since       | The version of the API in which the property was introduced.
+| Description | A normative description of the value the property reads.
+|===
+
+A property has neither parameter nor pre-condition, and raises no error: reading it is always legitimate, and
+the absence of a value is carried by the type, a nullable property reading `null`. An accessor that cannot
+answer under those terms is an operation, and is described by an operation table.
+
 ==== Operation tables
 
 Each operation defined in this document is described by a table of the form:
@@ -305,7 +323,11 @@ Each operation defined in this document is described by a table of the form:
 
 Within a `===` section, types are presented in the alphabetical order of their names.
 
-Within a type, the order follows the form of the presentation:
+Within a type, the blocks follow one another in this order: the identity table, the prose that extends it, the
+properties, then the operations. The prose states what the type is and how an instance is obtained, which the
+reader needs before the list of members.
+
+The order within each block follows the form of the presentation:
 
 * *properties* are presented in a single table, in the order of the UML class diagram
   (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
@@ -660,17 +682,14 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Purpose    | Parses CA certificates from raw data stored on a card.
 |===
 
-[[op_CaCertificateParserSpi_getCertificateType]]
-===== Get Certificate Type
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
-| Signature      | `getCertificateType() -> Byte`
-| Since          | 0.2
-| Description    | Returns the certificate type identifier associated with the parser.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
+| Name | Type | Since | Description
+
+| [[prop_CaCertificateParserSpi_certificateType]] `certificateType`
+| `Byte`
+| 0.3
+| Certificate type identifier associated with the parser.
 |===
 
 [[op_CaCertificateParserSpi_parseCertificate]]
@@ -699,6 +718,17 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Purpose    | Represents a Certification Authority (CA) certificate that has been parsed by the crypto module and is ready for chain validation.
 |===
 
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
+|===
+| Name | Type | Since | Description
+
+| [[prop_CaCertificateSpi_issuerPublicKeyReference]] `issuerPublicKeyReference`
+| `ByteArray`
+| 0.3
+| Reference of the issuer's public key, used by the upstream layer to locate the corresponding issuer
+  certificate: a non-empty `ByteArray`.
+|===
+
 [[op_CaCertificateSpi_checkCertificateAndGetContent]]
 ===== Check Certificate And Get Content
 
@@ -721,19 +751,6 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
   <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
 |===
 
-[[op_CaCertificateSpi_getIssuerPublicKeyReference]]
-===== Get Issuer Public Key Reference
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getIssuerPublicKeyReference() -> ByteArray`
-| Since          | 0.2
-| Description    | Returns the reference of the issuer's public key, used by the upstream layer to locate the corresponding issuer certificate.
-| Returns        | A non-empty `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
 [[type_CardCertificateParserSpi]]
 ==== Card Certificate Parser SPI
 
@@ -746,17 +763,14 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Purpose    | Parses card certificates from raw data stored on a card.
 |===
 
-[[op_CardCertificateParserSpi_getCertificateType]]
-===== Get Certificate Type
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
-| Signature      | `getCertificateType() -> Byte`
-| Since          | 0.2
-| Description    | Returns the certificate type identifier associated with the parser.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
+| Name | Type | Since | Description
+
+| [[prop_CardCertificateParserSpi_certificateType]] `certificateType`
+| `Byte`
+| 0.3
+| Certificate type identifier associated with the parser.
 |===
 
 [[op_CardCertificateParserSpi_parseCertificate]]
@@ -785,6 +799,26 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Purpose    | Represents a card certificate, used to extract the card's public key after a successful chain validation.
 |===
 
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
+|===
+| Name | Type | Since | Description
+
+| [[prop_CardCertificateSpi_issuerPublicKeyReference]] `issuerPublicKeyReference`
+| `ByteArray`
+| 0.3
+| Reference of the issuer's public key: a non-empty `ByteArray`.
+
+| [[prop_CardCertificateSpi_cardAid]] `cardAid`
+| `ByteArray`
+| 0.3
+| AID of the autonomous application of the card: a non-empty `ByteArray` of 5 to 16 bytes.
+
+| [[prop_CardCertificateSpi_cardSerialNumber]] `cardSerialNumber`
+| `ByteArray`
+| 0.3
+| Serial number of the card: an 8-byte `ByteArray`.
+|===
+
 [[op_CardCertificateSpi_checkCertificateAndGetPublicKey]]
 ===== Check Certificate And Get Public Key
 
@@ -802,45 +836,6 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Errors
 | <<type_CertificateValidation,`CertificateValidation`>> -- if the certificate is invalid. +
   <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
-|===
-
-[[op_CardCertificateSpi_getCardAid]]
-===== Get Card AID
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCardAid() -> ByteArray`
-| Since          | 0.2
-| Description    | Returns the AID of the autonomous application of the card as a `ByteArray` of 5 to 16 bytes.
-| Returns        | A non-empty `ByteArray` of 5 to 16 bytes.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CardCertificateSpi_getCardSerialNumber]]
-===== Get Card Serial Number
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCardSerialNumber() -> ByteArray`
-| Since          | 0.2
-| Description    | Returns the serial number of the card as an 8-byte `ByteArray`.
-| Returns        | An 8-byte `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CardCertificateSpi_getIssuerPublicKeyReference]]
-===== Get Issuer Public Key Reference
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getIssuerPublicKeyReference() -> ByteArray`
-| Since          | 0.2
-| Description    | Returns the reference of the issuer's public key.
-| Returns        | A non-empty `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
 |===
 
 [[type_PcaCertificateSpi]]
