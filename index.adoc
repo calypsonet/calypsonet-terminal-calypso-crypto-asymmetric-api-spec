@@ -98,7 +98,7 @@ include::assets/layout/_colophon.adoc[]
 [abstract]
 == Abstract
 
-This document is the official technical specification of the **{doc-name}** standardised
+This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
 classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
@@ -238,7 +238,7 @@ that the product or the application declares, while `...Available` states that t
 the present context.
 
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
-parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
@@ -340,7 +340,7 @@ Each operation defined in this document is described by a table of the form:
 |===
 | Signature      | The operation's signature.
 | Since          | The version of the API in which the operation was introduced.
-| Description    | A normative description of the operation's behaviour.
+| Description    | A normative description of the operation's behavior.
 | Parameters     | A description of each input parameter.
 | Returns        | A description of the returned value, if any.
 | Pre-conditions | The conditions the caller MUST satisfy before invoking the operation, each prefixed by its nature.
@@ -389,10 +389,10 @@ not restated for each operation:
 
 Unless explicitly stated otherwise, the stateful types defined by this specification are *not* thread-safe. A
 given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
-external synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.
+external synchronization results in undefined behavior. Distinct instances MAY be used concurrently.
 
-Handing an instance or a value to another thread MUST be synchronised in its own right, whether or not what is
-handed over is stateful: without that synchronisation, the second thread may observe only part of what the
+Handing an instance or a value to another thread MUST be synchronized in its own right, whether or not what is
+handed over is stateful: without that synchronization, the second thread may observe only part of what the
 first wrote. A value a *Data* type owns is no exception: that no party modifies it does not make its bytes
 visible to a thread that did not write them.
 
@@ -403,7 +403,7 @@ under the `Mutable` exception of *Value ownership*. They MUST then be used from 
 These rules bind the caller's threads. Where this specification states that an activity of the implementation
 runs on a thread of its own -- the monitoring job of an observable reader, which the *Terminal Reader API*
 defines and which may detect a card removal while card processing runs on another thread -- the implementation
-MUST synchronise what that activity touches. It MUST likewise synchronise any link it creates between two
+MUST synchronize what that activity touches. It MUST likewise synchronize any link it creates between two
 instances where this specification states none.
 
 === References and Resources
@@ -481,7 +481,7 @@ is backward-compatible per that API's evolution policy.
 | PCA  | Primary Certification Authority
 | PKI  | Public Key Infrastructure
 | SPI  | Service Provider Interface
-| UML  | Unified Modelling Language
+| UML  | Unified Modeling Language
 |===
 
 // =============================================================================
@@ -681,10 +681,10 @@ Implemented by the crypto module.
 |===
 | Signature      | `initTerminalPkiSession(cardPublicKey: ByteArray) -> Unit`
 | Since          | 0.2
-| Description    | Initialises the cryptographic context for a new PKI secure session with the supplied card public key.
+| Description    | Initializes the cryptographic context for a new PKI secure session with the supplied card public key.
 | Parameters     | `cardPublicKey` -- the 64-byte raw value of the card public key, as returned by <<op_CardCertificateSpi_checkCertificateAndGetPublicKey,`CardCertificateSpi.checkCertificateAndGetPublicKey`>> once the card certificate has been validated.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if the provided public key value is not compliant with the current elliptic curve, or if an error occurs during the initialisation.
+| Errors         | <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if the provided public key value is not compliant with the current elliptic curve, or if an error occurs during the initialization.
 |===
 
 [[op_AsymmetricCryptoCardTransactionManagerSpi_isCardPkiSessionValid]]
@@ -694,7 +694,7 @@ Implemented by the crypto module.
 |===
 | Signature      | `isCardPkiSessionValid(cardSessionSignature: ByteArray) -> Boolean`
 | Since          | 0.2
-| Description    | Verifies the provided secure session signature against the previously initialised and updated context. This MUST be the final step of the PKI secure session, called after the last `updateTerminalPkiSession`.
+| Description    | Verifies the provided secure session signature against the previously initialized and updated context. This MUST be the final step of the PKI secure session, called after the last `updateTerminalPkiSession`.
 | Parameters     | `cardSessionSignature` -- the 64-byte card signature to verify.
 | Returns        | `true` if the signature is valid, `false` otherwise.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
