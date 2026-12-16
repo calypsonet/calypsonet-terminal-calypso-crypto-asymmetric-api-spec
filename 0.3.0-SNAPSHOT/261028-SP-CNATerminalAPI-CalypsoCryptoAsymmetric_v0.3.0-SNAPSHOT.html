@@ -2730,6 +2730,12 @@ and the <strong>Since</strong> of such a property is the <strong>Since</strong> 
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The errors this section defines are internal to the contract between a cryptographic extension and the Calypso
+Card API (<a href="#ref_cna_tcc">CNA-TCC-API</a>). They do not extend the error hierarchy that API exposes to terminal
+applications, and MUST NOT reach such an application: an implementation that reports such a condition to the
+application MUST report it as an error of that hierarchy, carrying this error as <code>cause</code>.</p>
+</div>
 <div class="sect3">
 <h4 id="type_AsymmetricCrypto"><a class="anchor" href="#type_AsymmetricCrypto"></a><a class="link" href="#type_AsymmetricCrypto">5.4.1. Asymmetric Crypto</a></h4>
 <table class="tableblock frame-all grid-rows stretch">
