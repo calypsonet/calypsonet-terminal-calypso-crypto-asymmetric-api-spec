@@ -962,6 +962,11 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | The underlying error that triggered this one; `null` when there is none.
 |===
 
+The errors this section defines are internal to the contract between a cryptographic extension and the Calypso
+Card API (<<ref_cna_tcc,CNA-TCC-API>>). They do not extend the error hierarchy that API exposes to terminal
+applications, and MUST NOT reach such an application: an implementation that reports such a condition to the
+application MUST report it as an error of that hierarchy, carrying this error as `cause`.
+
 [[type_AsymmetricCrypto]]
 ==== Asymmetric Crypto
 
