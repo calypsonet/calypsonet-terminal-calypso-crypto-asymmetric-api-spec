@@ -101,7 +101,7 @@ include::assets/layout/_colophon.adoc[]
 This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
-classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
+classes, enumerations, errors, structural relationships and behavioral requirements that any conforming
 implementation of the {doc-name} MUST satisfy.
 
 The {doc-name} is the SPI through which the *Terminal Calypso Card API* delegates every asymmetric-key
@@ -172,6 +172,10 @@ transaction manager can:
 The contract is intentionally agnostic to the underlying cryptographic library: any component capable of producing
 the required signatures (as specified in <<ref_iso9796,ISO/IEC 9796>>) and certificate validations MUST be acceptable.
 
+The API is *internal*: terminal applications MUST NOT use it directly. It is the contract that allows Calypso
+transaction managers and asymmetric-key crypto modules written by independent vendors to interoperate; an
+application reaches it only through the crypto module it instantiates.
+
 === Scope
 
 This specification covers:
@@ -227,11 +231,14 @@ order to avoid ambiguity.
 
 === Document Conventions
 
+This document, including its diagrams, is written in American English.
+
 ==== Naming
 
 Type names follow `UpperCamelCase`; operation, parameter and enumeration-member names follow `lowerCamelCase`
 except for enumeration values which use `UPPER_SNAKE_CASE`. Names defined by this specification are reproduced
-as-is in the UML class diagram (<<sec_class_diagram>>).
+as-is in the UML class diagram (<<sec_class_diagram>>). An acronym is written as an ordinary word, capitalized
+on its first letter only.
 
 A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
 `has...` for the presence of something, and `should...` for an instruction given to the implementation.
@@ -243,6 +250,12 @@ the present context.
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
 parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
+
+An error names the condition it reports, never the act that produced it, and carries no category word: neither
+`Error`, nor `Failure`, nor `Exception`. The condition may be stated as a defect, as the thing that gave way,
+or as a predicate on its subject; a language binding appends the suffix that language expects. An error that a
+terminal application never handles carries the `Internal` prefix; where it reports the same condition as an
+error of a public API, the rest of its name is that error's name.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
 suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
@@ -709,7 +722,7 @@ Implemented by the crypto module.
 | Description    | Initializes the cryptographic context for a new PKI secure session with the supplied card public key.
 | Parameters     | `cardPublicKey` -- the 64-byte raw value of the card public key, as returned by <<op_CardCertificateSpi_checkCertificateAndGetPublicKey,`CardCertificateSpi.checkCertificateAndGetPublicKey`>> once the card certificate has been validated.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if the provided public key value is not compliant with the current elliptic curve, or if an error occurs during the initialization.
+| Errors         | <<type_InternalAsymmetricCrypto,`InternalAsymmetricCrypto`>> -- if the provided public key value is not compliant with the current elliptic curve, or if an error occurs during the initialization.
 |===
 
 [[op_AsymmetricCryptoCardTransactionManagerSpi_isCardPkiSessionValid]]
@@ -723,7 +736,7 @@ Implemented by the crypto module.
 | Parameters     | `cardSessionSignature` -- the 64-byte card signature to verify.
 | Returns        | `true` if the signature is valid, `false` otherwise.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if an error occurs while verifying the signature.
+| Errors         | <<type_InternalAsymmetricCrypto,`InternalAsymmetricCrypto`>> -- if an error occurs while verifying the signature.
 |===
 
 [[op_AsymmetricCryptoCardTransactionManagerSpi_updateTerminalPkiSession]]
@@ -741,7 +754,7 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 * For outgoing data, the input length MUST be `>= 2`.
 | Parameters     | `cardApdu` -- the APDU bytes exchanged with the card (ingoing or outgoing).
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if an error occurs while updating the session.
+| Errors         | <<type_InternalAsymmetricCrypto,`InternalAsymmetricCrypto`>> -- if an error occurs while updating the session.
 |===
 
 [[type_CaCertificateParserSpi]]
@@ -777,7 +790,7 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Parameters     | `cardOutputData` -- a `ByteArray` containing the CA certificate as stored on the card.
 | Returns        | A <<type_CaCertificateSpi,`CaCertificateSpi`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_CertificateValidation,`CertificateValidation`>> -- if the provided certificate has an unsupported format.
+| Errors         | <<type_InternalInvalidCertificate,`InternalInvalidCertificate`>> -- if the provided certificate has an unsupported format.
 |===
 
 [[type_CaCertificateSpi]]
@@ -821,8 +834,8 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Returns        | A <<type_CaCertificateContent,`CaCertificateContent`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors
-| <<type_CertificateValidation,`CertificateValidation`>> -- if the certificate is invalid, expired, revoked, or fails any other validation. +
-  <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
+| <<type_InternalInvalidCertificate,`InternalInvalidCertificate`>> -- if the certificate is invalid, expired, revoked, or fails any other validation. +
+  <<type_InternalAsymmetricCrypto,`InternalAsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
 |===
 
 [[type_CardCertificateParserSpi]]
@@ -858,7 +871,7 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Parameters     | `cardOutputData` -- a `ByteArray` containing the card certificate as stored on the card (316 bytes).
 | Returns        | A <<type_CardCertificateSpi,`CardCertificateSpi`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_CertificateValidation,`CertificateValidation`>> -- if the provided certificate has an unsupported format.
+| Errors         | <<type_InternalInvalidCertificate,`InternalInvalidCertificate`>> -- if the provided certificate has an unsupported format.
 |===
 
 [[type_CardCertificateSpi]]
@@ -908,8 +921,8 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Returns        | A 64-byte `ByteArray` holding the raw value of the card public key.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors
-| <<type_CertificateValidation,`CertificateValidation`>> -- if the certificate is invalid. +
-  <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
+| <<type_InternalInvalidCertificate,`InternalInvalidCertificate`>> -- if the certificate is invalid. +
+  <<type_InternalAsymmetricCrypto,`InternalAsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
 |===
 
 [[type_PcaCertificateSpi]]
@@ -937,8 +950,8 @@ MUST be called for every APDU exchanged during the PKI secure session, in the or
 | Returns        | A <<type_CaCertificateContent,`CaCertificateContent`>>.
 | Pre-conditions | None.
 | Errors
-| <<type_CertificateValidation,`CertificateValidation`>> -- if the certificate is invalid, expired, revoked, or fails any other validation. +
-  <<type_AsymmetricCrypto,`AsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
+| <<type_InternalInvalidCertificate,`InternalInvalidCertificate`>> -- if the certificate is invalid, expired, revoked, or fails any other validation. +
+  <<type_InternalAsymmetricCrypto,`InternalAsymmetricCrypto`>> -- if a technical error occurs during the cryptographic computations.
 |===
 
 [[sec_errors]]
@@ -967,24 +980,24 @@ Card API (<<ref_cna_tcc,CNA-TCC-API>>). They do not extend the error hierarchy t
 applications, and MUST NOT reach such an application: an implementation that reports such a condition to the
 application MUST report it as an error of that hierarchy, carrying this error as `cause`.
 
-[[type_AsymmetricCrypto]]
-==== Asymmetric Crypto
+[[type_InternalAsymmetricCrypto]]
+==== Internal Asymmetric Crypto
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `AsymmetricCrypto`
+| Name       | `InternalAsymmetricCrypto`
 | Kind       | Error
 | Namespace  | `calypso.crypto.asymmetric`
 | Since      | 0.2
 | Purpose    | Indicates that an error occurred when processing an asymmetric cryptographic operation.
 |===
 
-[[type_CertificateValidation]]
-==== Certificate Validation
+[[type_InternalInvalidCertificate]]
+==== Internal Invalid Certificate
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `CertificateValidation`
+| Name       | `InternalInvalidCertificate`
 | Kind       | Error
 | Namespace  | `calypso.crypto.asymmetric.certificate`
 | Since      | 0.2

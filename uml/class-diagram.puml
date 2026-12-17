@@ -81,15 +81,15 @@ package "calypso.crypto.asymmetric" as api {
             }
             interface AsymmetricCryptoCardTransactionManagerSpi <<red>> {
                 +initTerminalPkiSession(cardPublicKey: <color:blue>ByteArray</color>) → Unit
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: AsymmetricCrypto</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalAsymmetricCrypto</color></size>
                 +updateTerminalPkiSession(cardApdu: ByteArray) → Unit
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: AsymmetricCrypto</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalAsymmetricCrypto</color></size>
                 +isCardPkiSessionValid(cardSessionSignature: ByteArray) → Boolean
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: AsymmetricCrypto</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalAsymmetricCrypto</color></size>
             }
         }
     }
-    exception "AsymmetricCrypto" as AsymmetricCrypto <<error>> <<green>> {
+    exception "InternalAsymmetricCrypto" as InternalAsymmetricCrypto <<error>> <<green>> {
         +val message: String
         +val cause: Any?
     }
@@ -101,25 +101,25 @@ package "calypso.crypto.asymmetric" as api {
             together {
             interface PcaCertificateSpi <<red>> {
                 +checkCertificateAndGetContent() → <color:blue>CaCertificateContent</color>
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation, AsymmetricCrypto</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalInvalidCertificate, InternalAsymmetricCrypto</color></size>
             }
             interface CaCertificateParserSpi <<red>> {
                 +<color:blue>val certificateType: Byte
 
                 +parseCertificate(cardOutputData: ByteArray) → CaCertificateSpi
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalInvalidCertificate</color></size>
             }
             interface CaCertificateSpi <<red>> {
                 +<color:blue>val issuerPublicKeyReference: ByteArray
 
                 +checkCertificateAndGetContent(issuerCertificateContent: <color:blue>CaCertificateContent</color>) → <color:blue>CaCertificateContent</color>
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation, AsymmetricCrypto</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalInvalidCertificate, InternalAsymmetricCrypto</color></size>
             }
             interface CardCertificateParserSpi <<red>> {
                 +<color:blue>val certificateType: Byte
 
                 +parseCertificate(cardOutputData: ByteArray) → CardCertificateSpi
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalInvalidCertificate</color></size>
             }
             interface CardCertificateSpi <<red>> {
                 +<color:blue>val issuerPublicKeyReference: ByteArray
@@ -127,7 +127,7 @@ package "calypso.crypto.asymmetric" as api {
                 +<color:blue>val cardSerialNumber: ByteArray
 
                 +checkCertificateAndGetPublicKey(issuerCertificateContent: <color:blue>CaCertificateContent</color>) → <color:blue>ByteArray</color>
-                {method} <size:10><color:#7F8C8D>    ⚠ errors: CertificateValidation, AsymmetricCrypto</color></size>
+                {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalInvalidCertificate, InternalAsymmetricCrypto</color></size>
             }
             }
             class "<color:blue>CaCertificateContent" as CaCertificateContent <<data>> <<green>> {
@@ -144,7 +144,7 @@ package "calypso.crypto.asymmetric" as api {
                 +val isCardCertificatesAuthenticationAllowed: Boolean
             }
         }
-        exception "CertificateValidation" as CertificateValidation <<error>> <<green>> {
+        exception "InternalInvalidCertificate" as InternalInvalidCertificate <<error>> <<green>> {
             +val message: String
             +val cause: Any?
         }
@@ -169,9 +169,9 @@ CardCertificateSpi .up.> CaCertificateContent #C_USE : use >
 
 PcaCertificateSpi -[hidden]- CaCertificateSpi
 CaCertificateParserSpi -[hidden]- CardCertificateParserSpi
-CardCertificateSpi -[hidden]- CertificateValidation
-AsymmetricCryptoCardTransactionManagerSpi -[hidden]- AsymmetricCrypto
-AsymmetricCrypto -[hidden]- ApiProperties
+CardCertificateSpi -[hidden]- InternalInvalidCertificate
+AsymmetricCryptoCardTransactionManagerSpi -[hidden]- InternalAsymmetricCrypto
+InternalAsymmetricCrypto -[hidden]- ApiProperties
 
 ' == STYLE ==
 
